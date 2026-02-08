@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot Sekolah Impian</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: #121935;
+      --muted: #8ea0c8;
+      --text: #e8ecf8;
+      --accent: linear-gradient(135deg,#ffb14c,#ff6f3c 30%, #ff4d6d 60%, #6ac1ff);
+      --radius: 20px;
+    }
+    *{box-sizing: border-box}
+    body{
+      margin:0; background: radial-gradient(1200px 600px at 10% -10%, #1e2550 0%, transparent 60%),
+                               radial-gradient(900px 600px at 100% 0%, #1b2248 0%, transparent 60%),
+                               var(--bg);
+      color:var(--text); font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      display:flex; min-height:100vh; align-items:stretch; justify-content:center;
+    }
+    .app{width:min(920px,100%); display:flex; flex-direction:column; padding:24px; gap:16px}
+    header{
+      display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:var(--radius);
+      background:rgba(255,255,255,0.02); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,0.06);
+    }
+    .logo{width:44px; height:44px; border-radius:12px; background:#0d1228; display:grid; place-items:center; overflow:hidden}
+    .logo img{width:100%; height:100%; object-fit:contain}
+    h1{margin:0; font-size:18px; letter-spacing:.3px}
+    .badge{font-size:12px; color:#0b1020; padding:2px 8px; border-radius:999px; background:
+      linear-gradient(#fff, #dfe8ff); margin-left:8px}
+
+    .chat{flex:1; min-height:300px; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:10px}
+    .msg{max-width:78%; padding:12px 14px; border-radius:16px; background: #0f1733; border:1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 6px 20px rgba(0,0,0,.25)}
+    .me{align-self:flex-end; background:#162044}
+    .bot{align-self:flex-start; background:#0f1733}
+
+    .composer{display:flex; gap:10px; padding:12px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);
+      border-radius:var(--radius)}
+    .composer input{flex:1; background:#0f1733; color:var(--text); border:1px solid rgba(255,255,255,0.12);
+      border-radius:12px; padding:14px 16px; outline:none}
+    .composer button{background:var(--accent); color:#0b1020; border:none; padding:0 18px; border-radius:12px; font-weight:600;
+      cursor:pointer}
+    .row{display:flex; align-items:center; gap:8px}
+    .pill{padding:8px 10px; background:#0f1733; border:1px solid rgba(255,255,255,0.1); color:#cfe0ff;
+      border-radius:999px; font-size:13px; cursor:pointer}
+    .pill:hover{border-color:#fff3}
+
+    /* Settings modal */
+    dialog{border:none; border-radius:16px; padding:0; width:min(520px,90%); background:#0f1733; color:var(--text)}
+    .modal{padding:18px; display:grid; gap:12px}
+    .modal header{background:none; border:none; padding:0}
+    .field{display:grid; gap:6px}
+    .field input, .field textarea{width:100%; background:#0b132b; color:var(--text); border:1px solid #233; border-radius:10px; padding:10px}
+    .muted{color:var(--muted); font-size:13px}
+    .actions{display:flex; justify-content:flex-end; gap:8px}
+    .ghost{background:#0f1733; color:var(--text); border:1px solid rgba(255,255,255,0.14)}
+
+    footer{opacity:.7; font-size:12px; text-align:center}
+    a{color:#9ad1ff}
+
+    /* =================== POLISH UI =================== */
+    :root{ --card-glow: 0 10px 30px rgba(0,0,0,.35); --ring: 0 0 0 3px color-mix(in oklab, #6ac1ff 60%, transparent); }
+    * { transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+    .app{ max-width: 980px; gap:18px; position: relative; }
+    .app::before{ content:""; position:absolute; inset:-40px -20px auto -20px; height:180px; z-index:-1;
+      background: radial-gradient(220px 120px at 20% 40%, #6ac1ff33, transparent 60%),
+                  radial-gradient(220px 120px at 80% 60%, #ff4d6d26, transparent 60%);
+      filter: blur(28px);
+    }
+    header{ background: linear-gradient(180deg, #0c1433cc, #0c1433a6); border:1px solid rgba(255,255,255,.08); box-shadow: var(--card-glow); position: sticky; top: 12px; z-index:10; }
+    h1{ font-weight:700; letter-spacing:.2px; background: linear-gradient(90deg, #e8ecf8, #9ad1ff 60%, #ffb14c 100%); -webkit-background-clip:text; background-clip:text; color:transparent }
+    .badge{ background: linear-gradient(135deg,#fff,#e9f1ff); box-shadow: 0 6px 16px rgba(154,209,255,.25); position:relative; overflow:hidden }
+    .badge::after{ content:""; position:absolute; inset:0; transform: translateX(-120%);
+      background: linear-gradient(90deg, transparent, #ffffff80, transparent); animation: shine 2.6s linear infinite; }
+    @keyframes shine { 0%{transform:translateX(-120%)} 60%{transform:translateX(120%)} 100%{transform:translateX(120%)} }
+    #suggestions{ gap:8px; overflow:auto; padding-bottom:2px; scrollbar-width: thin; flex-wrap: wrap; }
+    .pill{ backdrop-filter: blur(2px); will-change: transform; }
+    .pill:hover{ transform: translateY(-2px); }
+    .pill:active{ transform: translateY(0); }
+    .chat{ background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), repeating-linear-gradient(0deg, transparent 0 28px, rgba(255,255,255,0.02) 28px 29px); border-radius: calc(var(--radius) - 6px); border:1px solid rgba(255,255,255,.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+    .chat::-webkit-scrollbar{ height:10px; width:10px }
+    .chat::-webkit-scrollbar-thumb{ background:#2a355f; border-radius:999px }
+    .chat::-webkit-scrollbar-track{ background:transparent }
+    .msg{ position:relative; isolation:isolate; background: rgba(15,23,51,.9); border:1px solid rgba(255,255,255,.06); box-shadow: 0 10px 26px rgba(0,0,0,.35); animation: pop .22s ease-out; }
+    @keyframes pop{ from{ transform: translateY(6px) scale(.98); opacity:.0 } to{ transform:none; opacity:1 } }
+    .msg.bot{ border:1px solid rgba(154,209,255,.15); }
+    .msg.bot::before{ content:""; position:absolute; inset:-1px; z-index:-1; border-radius: inherit; background: linear-gradient(135deg, #6ac1ff55, #ff4d6d33); filter: blur(14px); opacity:.5; }
+    .msg.me{ background:#162044f2; border:1px solid rgba(255,177,76,.18) }
+    .msg.me::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background: linear-gradient(135deg, #ffb14c33, #ff4d6d22 40%, #6ac1ff22 100%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding:1px; }
+    .composer{ position: sticky; bottom: 8px; z-index: 20; box-shadow: 0 12px 34px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+    .composer input:focus{ box-shadow: var(--ring); border-color:#6ac1ff88 }
+    .composer button{ background: var(--accent); box-shadow: 0 8px 20px rgba(255,109,85,.25); }
+    .composer button:hover{ filter: saturate(1.1) brightness(1.05) }
+    .composer button:active{ transform: translateY(1px) }
+    .logo{ background: radial-gradient(100% 100% at 50% 0%, #0f1733, #0b1020); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.4) }
+    dialog{ border:1px solid rgba(255,255,255,.08); box-shadow: 0 24px 60px rgba(0,0,0,.55) }
+    .modal .field input, .modal .field textarea, #provider{ outline:none }
+    .modal .field input:focus, .modal .field textarea:focus, #provider:focus{ box-shadow: var(--ring); border-color:#2a72ff80 }
+    footer{ opacity:.85; text-shadow: 0 1px 0 rgba(0,0,0,.35) }
+    @media (max-width: 560px){ header{ gap:10px; padding:10px 12px } .logo{ width:40px; height:40px } h1{ font-size:16px } .msg{ max-width: 86% } }
+    @media (prefers-reduced-motion: reduce){ *{ transition: none !important; animation: none !important } }
+
+    /* =============== MODE KENCANG (opsional) =============== */
+    /* Aktifkan bila perlu dengan menghapus komentar blok ini
+    * { transition: none !important; }
+    body{ background:#0b1020 !important; }
+    header,.composer,.badge,dialog{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+    header,.msg,.composer,.logo,.chat,dialog{ box-shadow:none !important; }
+    .msg.bot::before,.msg.me::after{ display:none !important; }
+    */
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo"><img src="logoo-removebg-preview.png" alt="Logo Sekolah Impian"/></div>
+      <div>
+        <h1>Sekolah Impian • Chatbot</h1>
+        <div class="muted">Tanya apa saja tentang sekolah (alamat, ekskul, program, kegiatan, peraturan, dll).</div>
+      </div>
+      <span class="badge">Beta</span>
+      <div style="flex:1"></div>
+      <button class="pill" id="btnSettings">Pengaturan</button>
+    </header>
+
+    <div class="row" id="suggestions"></div>
+
+    <main class="chat" id="chat"></main>
+
+    <div class="composer">
+      <input id="input" placeholder="Ketik pertanyaan…" />
+      <button id="send" onclick="send()">Kirim</button>
+    </div>
+
+    <footer>
+      Dibuat khusus untuk <strong>Sekolah Impian</strong>. Mode lokal (tanpa API) + opsi AI via OpenAI bila diaktifkan.
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <dialog id="settings">
+    <form method="dialog" class="modal">
+      <header>
+        <h3 style="margin:0">Pengaturan AI</h3>
+        <p class="muted">Masukkan kunci API agar jawaban lebih pintar. Kunci disimpan <em>lokal</em> di browser ini.</p>
+      </header>
+      <div class="field">
+        <label>Penyedia AI</label>
+        <select id="provider" style="width:100%; background:#0b132b; color:var(--text); border:1px solid #233; border-radius:10px; padding:10px">
+          <option value="openai">OpenAI</option>
+          <option value="openrouter">OpenRouter (proxy multi‑model)</option>
+        </select>
+        <span class="muted">OpenAI memakai endpoint resmi. OpenRouter dapat memakai berbagai model kompatibel OpenAI.</span>
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input id="apiKey" type="password" placeholder="sk-..."/>
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <input id="model" placeholder="gpt-4o-mini"/>
+        <span class="muted">Contoh: <code>gpt-4o-mini</code> (OpenAI) atau <code>openrouter/auto</code> (OpenRouter).</span>
+      </div>
+      <div class="field">
+        <label>Base URL (opsional)</label>
+        <input id="baseUrl" placeholder="biarkan kosong untuk default"/>
+        <span class="muted">Kosongkan untuk otomatis. Untuk OpenRouter biasanya <code>https://openrouter.ai/api/v1</code>.</span>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <label class="row" style="gap:8px">
+          <input type="checkbox" id="aiAlways"/>
+          Pakai AI meskipun jawaban lokal tersedia
+        </label>
+        <small class="muted">Disarankan aktif agar AI melengkapi fakta internal sekolah.</small>
+      </div>
+      <div class="actions">
+        <button class="pill ghost" value="cancel">Tutup</button>
+        <button class="pill" value="default" id="saveSettings">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // ====== Pengetahuan (Knowledge Base) Sekolah Impian ======
+    const KB = {
+      nama: "Sekolah Impian",
+      alamat: "8MVW+GM7, Tapos I, Kec. Tenjolaya, Kabupaten Bogor, Jawa Barat 16370",
+      ekskul: [
+        "Basket", "Panahan & Berkuda", "Bulutangkis", "Berenang", "Voli",
+        "SANPALA (Santri Pencinta Alam)", "Cooking Class", "Literasi (bikin buku)", "Mini Soccer"
+      ],
+      program: {
+        akademik: "Fokus utama IT & Bahasa (bukan akademik umum).",
+        kelas: ["Pemrograman", "DKV", "DKF", "Videografi", "IoT", "Comic"],
+        bahasa: ["Arab", "Inggris"],
+        boarding: "Boarding dengan program Tahfidz (hafalan Al-Qur'an).",
+        bimbel: "Ada belajar akademik (bimbel) 2 minggu sebelum Ujian Semester Ganjil & Genap.",
+        system: "Sistem belajar menggunakan Liquid Curriculum (fleksibel, berbasis proyek & kebutuhan; materi menyesuaikan minat/target, bukan jadwal kaku)."
+      },
+      kesehatan: {
+        jogging: "Jogging rutin setiap hari Kamis.",
+        hari_libur: "Libur: Kamis & Jumat.",
+      },
+      hpTime: {
+        deskripsi: "HP Time = waktu khusus memakai HP, minimal 1,5 jam untuk telpon orang tua, sosmed, dsb.",
+        jadwal: "Setiap Jumat.",
+      },
+      tigaB: {
+        arti: "3B = Berpikir Baik, Berkata Baik, Berbuat Baik.",
+        implementasi: "Asrama dicek kerapihan (kasur, loker, kamar) setiap hari pada jam tertentu.",
+        poin: "Jika berantakan: HP Time dikurangi sesuai poin. Jika bagus: mendapat tambahan HP Time.",
+        rekap: "Nilai 3B direkap mingguan setiap Jumat oleh guru."
+      },
+      memasak: "Hanya boleh masak di asrama pada hari libur.",
+      event: [
+        {nama: "TDA (Tadabbur Dream Adventure)", ringkas: "Belajar ke luar kota/negara; contoh: ke Jogja melobi perusahaan untuk kerja sama."},
+        {nama: "ITMI Fest", ringkas: "Belajar dan membuat proyek IoT; puncak acara berupa exhibition/pameran."},
+        {nama: "Qur'an Fest", ringkas: "Satu bulan memutqinkan Al-Qur'an; akhir bulan ada UP (Uji Publik) hafalan di depan umum."}
+      ]
+    };
+
+    // ====== UI Helpers ======
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+    const settingsDlg = document.getElementById('settings');
+    const btnSettings = document.getElementById('btnSettings');
+    const apiKeyInput = document.getElementById('apiKey');
+    const providerSel = document.getElementById('provider');
+    const modelInput = document.getElementById('model');
+    const baseUrlInput = document.getElementById('baseUrl');
+    const aiAlwaysChk = document.getElementById('aiAlways');
+    const saveSettingsBtn = document.getElementById('saveSettings');
+
+    const SUGGESTS = [
+      'Alamat sekolah',
+      'Ekskul apa saja?',
+      'Belajar apa di sini?',
+      'Apa itu 3B?',
+      'Kapan HP Time?',
+      'Event besar apa saja?',
+      'Hari libur & kesehatan',
+      'Apa itu bimbel?'
+    ];
+
+    function el(tag, cls, text){
+      const e = document.createElement(tag);
+      if(cls) e.className = cls; if(text) e.textContent = text; return e;
+    }
+
+    // === FIX MEMORI + AUTO SCROLL ===
+    function send(){
+  const q = input.value.trim(); if(!q) return; input.value='';
+  pushMessage(q,'me');
+
+  // scroll ke bawah setiap kali user kirim pesan
+  chat.scrollTop = chat.scrollHeight;
+  requestAnimationFrame(() => chat.scrollTop = chat.scrollHeight);
+  setTimeout(() => chat.scrollTop = chat.scrollHeight, 200);
+
+  setTimeout(()=>answer(q), 200);
+}
+
+
+    // ====== Local QA (tanpa API) ======
+    function localAnswer(q){
+      const s = q.toLowerCase();
+      const bullets = arr => '<ul>'+arr.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+      const matchAny = keys => keys.some(k => s.includes(k));
+
+      if(matchAny(['alamat','lokasi','dimana','di mana'])){
+        return `Alamat ${KB.nama}: <strong>${KB.alamat}</strong>.`;
+      }
+      if(matchAny(['ekskul','ekstrakurikuler','eksul'])){
+        return `Ekskul yang tersedia: ${bullets(KB.ekskul)}`;
+      }
+      if(matchAny(['belajar apa','program','kurikulum','kelas','jurusan','pelajaran','mata pelajaran','mapel','apa yang dipelajari'])){
+        return [
+          KB.program.akademik,
+          '<strong>Kelas:</strong> '+KB.program.kelas.join(', '),
+          '<strong>Kelas Bahasa:</strong> '+KB.program.bahasa.join(' & '),
+          KB.program.boarding,
+          '<strong>Bimbel:</strong> '+KB.program.bimbel,
+          '<strong>Sistem Belajar:</strong> '+KB.program.system
+        ].join('<br>');
+      }
+      if(matchAny(['sistem belajar','liquid curriculum','kurikulum cair','metode belajar','cara belajar'])){
+        return '<strong>Sistem Belajar:</strong> '+KB.program.system;
+      }
+      if(matchAny(['bimbel','belajar akademik','sebelum ujian','ujian semester'])){
+        return '<strong>Bimbel:</strong> '+KB.program.bimbel;
+      }
+      if(matchAny(['kesehatan','jogging','olahraga','libur','hari libur'])){
+        return `${KB.kesehatan.jogging}<br>${KB.kesehatan.hari_libur}`;
+      }
+      if(matchAny(['hp time','waktu hp','jam hp','boleh pegang hp','pegang hp','pakai hp','boleh pakai hp'])){
+        return `${KB.hpTime.deskripsi}<br><strong>Jadwal:</strong> ${KB.hpTime.jadwal}`;
+      }
+      if(matchAny(['3b','tiga b','berfikir baik','berpikir baik'])){
+        return `<strong>${KB.tigaB.arti}</strong><br>${KB.tigaB.implementasi}<br>${KB.tigaB.poin}<br>${KB.tigaB.rekap}`;
+      }
+      if(matchAny(['masak','memasak','dapur'])){
+        return KB.memasak;
+      }
+      if(matchAny(['event','even','eventnya','evennya','acara','kegiatan','festival','fest','tda','tadabbur','pameran'])){
+        return 'Event besar di Sekolah Impian: '+bullets(KB.event.map(e=>`<strong>${e.nama}</strong> — ${e.ringkas}`));
+      }
+      if(matchAny(['perkenalkan','tentang sekolah','sekolah apa'])){
+        return `Ini adalah chatbot <strong>${KB.nama}</strong>. Tanyakan alamat, ekskul, program IT & bahasa, kegiatan boarding (Tahfidz), 3B, HP Time, hingga event seperti TDA, ITMI Fest, dan Qur'an Fest.`;
+      }
+      return null; // biarkan AI/heuristik lanjutan yang jawab
+    }
+
+    // ====== OpenAI GPT (opsional) ======
+    async function gptAnswer(q){
+      const key = localStorage.getItem('si_openai_key');
+      if(!key) return null;
+      try{
+        const system = `Kamu adalah asisten sekolah bernama \"${KB.nama}\". Jawab ringkas dalam Bahasa Indonesia.
+Prioritaskan fakta dari basis pengetahuan berikut. Jika tidak relevan, jawab sejujur mungkin.
+Fakta:
+- Alamat: ${KB.alamat}
+- Ekskul: ${KB.ekskul.join(', ')}
+- Program: IT & Bahasa; Kelas: ${KB.program.kelas.join(', ')}; Bahasa: ${KB.program.bahasa.join(' & ')}; Boarding: Tahfidz.
+- Bimbel: ${KB.program.bimbel}
+- Kesehatan: ${KB.kesehatan.jogging} Libur: ${KB.kesehatan.hari_libur}
+- HP Time: ${KB.hpTime.deskripsi} Jadwal: ${KB.hpTime.jadwal}
+- 3B: ${KB.tigaB.arti} Implementasi: ${KB.tigaB.implementasi} Poin: ${KB.tigaB.poin} Rekap: ${KB.tigaB.rekap}
+- Memasak: ${KB.memasak}
+- Event: ${KB.event.map(e=>e.nama+': '+e.ringkas).join(' | ')}
+Format: jawab dalam 1–5 kalimat, boleh gunakan bullet bila cocok.`;
+
+        const res = await fetch('https://api.openai.com/v1/chat/completions',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+          body: JSON.stringify({
+            model:'gpt-4o-mini',
+            messages:[{role:'system',content:system},{role:'user',content:q}],
+            temperature:0.3
+          })
+        });
+        const data = await res.json();
+        if(data?.choices?.[0]?.message?.content){
+          return data.choices[0].message.content;
+        }
+        return null;
+      }catch(err){ return null; }
+    }
+
+    // ====== Router jawaban ======
+    async function answer(q){
+      let a = localAnswer(q);
+      if(a){ pushMessage(a,'bot'); return; }
+      const ai = await gptAnswer(q);
+      if(ai){ pushMessage(ai,'bot'); return; }
+      pushMessage("Maaf, aku belum yakin. Coba tanya: ‘Alamat sekolah’, ‘Ekskul apa saja?’, ‘Belajar apa di sini?’, ‘Apa itu 3B?’, atau aktifkan OpenAI API di Pengaturan untuk jawaban lebih pintar.", 'bot');
+    }
+
+    // ====== Boot ======
+    function loadHistory(){
+      const log = JSON.parse(localStorage.getItem('si_chat')||'[]');
+      chat.innerHTML='';
+      for(const m of log){ pushMessage(m.text, m.who, false); } // false: jangan simpan lagi
+      // scroll ke bawah saat selesai render histori
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function renderSuggestions(){
+      const wrap = document.getElementById('suggestions');
+      wrap.innerHTML='';
+      SUGGESTS.forEach(t=>{
+        const b = el('button','pill',t); b.onclick=()=>{ input.value=t; send(); }; wrap.appendChild(b);
+      });
+    }
+
+    function send(){
+      const q = input.value.trim(); if(!q) return; input.value='';
+      pushMessage(q,'me');
+      setTimeout(()=>answer(q), 200);
+    }
+
+    sendBtn.onclick = send;
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey) send(); });
+
+    // Settings
+    btnSettings.onclick = ()=>{ apiKeyInput.value = localStorage.getItem('si_openai_key')||''; settingsDlg.showModal(); };
+    saveSettingsBtn.onclick = ()=>{ localStorage.setItem('si_openai_key', apiKeyInput.value.trim()); };
+
+    // First greeting
+    if(!localStorage.getItem('si_chat')){
+      pushMessage("Halo! Aku asisten <strong>Sekolah Impian</strong>. Tanyakan alamat, ekskul, program IT & bahasa, kegiatan boarding (Tahfidz), 3B, HP Time, sampai event TDA/ITMI/Qur'an Fest.");
+    } else {
+      loadHistory();
+    }
+    renderSuggestions();
+  </script>
+  </script>
+  
+  <script>
+    // === Auto Scroll Fix Pasti Berhasil ===
+    window.addEventListener('load', () => {
+      const chat = document.getElementById('chat');
+      if(!chat) return;
+    
+      // fungsi scroll ke bawah
+      function scrollToBottom(){
+        chat.scrollTop = chat.scrollHeight;
+      }
+    
+      // pastikan loadHistory() sudah selesai
+      setTimeout(scrollToBottom, 500);
+      setTimeout(scrollToBottom, 1000);
+      setTimeout(scrollToBottom, 2000);
+    
+      // amati perubahan isi chat (pesan baru)
+      const observer = new MutationObserver(() => {
+        const nearBottom = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 120;
+        if (nearBottom) scrollToBottom();
+      });
+      observer.observe(chat, { childList: true });
+    });
+    </script>
+    
+
+
+</body>
+</html>
+
+

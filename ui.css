@@ -1,0 +1,173 @@
+/* === UI POLISH – TEMPEL DI PALING AKHIR CSS KAMU === */
+
+/* Palet & elevasi lembut */
+:root{
+    --card-glow: 0 10px 30px rgba(0,0,0,.35);
+    --ring: 0 0 0 3px color-mix(in oklab, #6ac1ff 60%, transparent);
+  }
+  
+  /* Transisi halus global */
+  * { transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+  
+  /* Kanvas utama */
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #20295f 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, #1b2248 0%, transparent 60%),
+      var(--bg);
+  }
+  .app{
+    max-width: 980px;
+    gap: 18px;
+    position: relative;
+  }
+  .app::before{
+    /* accent glow belakang app */
+    content:"";
+    position:absolute; inset:-40px -20px auto -20px; height:180px; z-index:-1;
+    background: radial-gradient(220px 120px at 20% 40%, #6ac1ff33, transparent 60%),
+                radial-gradient(220px 120px at 80% 60%, #ff4d6d26, transparent 60%);
+    filter: blur(28px);
+  }
+  
+  /* Header: border gradien + judul gradasi */
+  header{
+    background: linear-gradient(180deg, #0c1433cc, #0c1433a6);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--card-glow);
+    position: sticky; top: 12px; z-index: 10;
+  }
+  h1{
+    font-weight: 700; letter-spacing:.2px;
+    background: linear-gradient(90deg, #e8ecf8, #9ad1ff 60%, #ffb14c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .badge{
+    background: linear-gradient(135deg,#fff,#e9f1ff);
+    box-shadow: 0 6px 16px rgba(154,209,255,.25);
+    position: relative; overflow: hidden;
+  }
+  .badge::after{
+    /* shine */
+    content:""; position:absolute; inset:0; transform: translateX(-120%);
+    background: linear-gradient(90deg, transparent, #ffffff80, transparent);
+    animation: shine 2.6s linear infinite;
+  }
+  @keyframes shine { 0%{transform:translateX(-120%)} 60%{transform:translateX(120%)} 100%{transform:translateX(120%)} }
+  
+  /* Saran (chips) scrollable + wrap */
+  #suggestions{
+    gap:8px; overflow:auto; padding-bottom:2px; scrollbar-width: thin;
+    flex-wrap: wrap;
+  }
+  .pill{ backdrop-filter: blur(2px); will-change: transform; }
+  .pill:hover{ transform: translateY(-2px); }
+  .pill:active{ transform: translateY(0); }
+  
+  /* Chat area: pola halus + scrollbar custom */
+  .chat{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), transparent),
+      repeating-linear-gradient(0deg, transparent 0 28px, rgba(255,255,255,0.02) 28px 29px);
+    border-radius: calc(var(--radius) - 6px);
+    border:1px solid rgba(255,255,255,.06);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .chat::-webkit-scrollbar{ height:10px; width:10px }
+  .chat::-webkit-scrollbar-thumb{ background:#2a355f; border-radius:999px }
+  .chat::-webkit-scrollbar-track{ background:transparent }
+  
+  /* Gelembung chat: border gradien + animasi muncul */
+  .msg{
+    position: relative; isolation: isolate;
+    background: rgba(15,23,51,.9);
+    border: 1px solid rgba(255,255,255,.06);
+    box-shadow: 0 10px 26px rgba(0,0,0,.35);
+    animation: pop .22s ease-out;
+  }
+  @keyframes pop{ from{ transform: translateY(6px) scale(.98); opacity:.0 } to{ transform:none; opacity:1 } }
+  
+  /* Aksen berbeda untuk user/bot */
+  .msg.bot{
+    border: 1px solid rgba(154,209,255,.15);
+  }
+  .msg.bot::before{
+    content:""; position:absolute; inset:-1px; z-index:-1; border-radius: inherit;
+    background: linear-gradient(135deg, #6ac1ff55, #ff4d6d33);
+    filter: blur(14px); opacity:.5;
+  }
+  .msg.me{
+    background: #162044f2; border:1px solid rgba(255,177,76,.18);
+  }
+  .msg.me::after{
+    /* garis tepi halus */
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background: linear-gradient(135deg, #ffb14c33, #ff4d6d22 40%, #6ac1ff22 100%);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    padding:1px;
+  }
+  
+  /* Composer sticky + ring fokus + tombol interaktif */
+  .composer{
+    position: sticky; bottom: 8px; z-index: 20;
+    box-shadow: 0 12px 34px rgba(0,0,0,.35);
+    backdrop-filter: blur(8px);
+  }
+  .composer input{
+    transition: box-shadow .25s ease, border-color .25s ease;
+  }
+  .composer input:focus{
+    box-shadow: var(--ring);
+    border-color: #6ac1ff88;
+  }
+  .composer button{
+    background: var(--accent);
+    box-shadow: 0 8px 20px rgba(255,109,85,.25);
+  }
+  .composer button:hover{ filter: saturate(1.1) brightness(1.05) }
+  .composer button:active{ transform: translateY(1px) }
+  
+  /* Logo tile emboss */
+  .logo{
+    background: radial-gradient(100% 100% at 50% 0%, #0f1733, #0b1020);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.4);
+  }
+  
+  /* Dialog settings lebih jelas */
+  dialog{
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .modal .field input,
+  .modal .field textarea,
+  #provider{
+    outline: none;
+  }
+  .modal .field input:focus,
+  .modal .field textarea:focus,
+  #provider:focus{
+    box-shadow: var(--ring);
+    border-color:#2a72ff80;
+  }
+  
+  /* Footer redup elegan */
+  footer{
+    opacity:.85;
+    text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  }
+  
+  /* Responsif */
+  @media (max-width: 560px){
+    header{ gap:10px; padding:10px 12px }
+    .logo{ width:40px; height:40px }
+    h1{ font-size:16px }
+    .msg{ max-width: 86% }
+  }
+  
+  /* Reduced motion respect */
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; animation: none !important }
+  }
+  
